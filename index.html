@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ژورنال ترید">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ژورنال ترید</title>
+<style>
+:root{
+  --bg:#0b0f14; --card:#141b24; --card2:#1b2430; --line:#26313f;
+  --txt:#e8eef6; --dim:#8b9bb0; --gold:#e0b64a; --green:#2fbf71; --red:#e5484d; --blue:#4a8fe0;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Vazirmatn",sans-serif;
+  font-size:15px;line-height:1.6;overscroll-behavior-y:contain}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:rgba(11,15,20,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+header h1{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+header h1 span{color:var(--gold)}
+main{padding:14px 14px 20px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--dim);letter-spacing:.2px}
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+label{display:block;font-size:12px;color:var(--dim);margin-bottom:5px}
+input,select,textarea,button{font-family:inherit;font-size:15px}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+  border-radius:11px;padding:11px 12px;outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{resize:vertical;min-height:64px}
+input[type=number]{direction:ltr;text-align:right}
+.btn{border:none;border-radius:12px;padding:13px 16px;font-weight:700;cursor:pointer;
+  background:var(--gold);color:#141b24;width:100%;transition:transform .08s,opacity .15s}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btn.sm{padding:9px 12px;font-size:13px;width:auto}
+.row{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:none;background:transparent;color:var(--dim);padding:9px 6px;border-radius:9px;
+  font-weight:700;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--gold);color:#141b24}
+.seg button.on.sell{background:var(--red);color:#fff}
+.seg button.on.buy{background:var(--green);color:#fff}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:rgba(20,27,36,.97);
+  backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:none;color:var(--dim);padding:9px 2px 8px;font-size:10.5px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-weight:600}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--gold)}
+.stat{background:var(--card2);border-radius:12px;padding:11px;text-align:center}
+.stat .v{font-size:19px;font-weight:800;direction:ltr}
+.stat .k{font-size:11px;color:var(--dim);margin-top:2px}
+.pos{color:var(--green)} .neg{color:var(--red)} .neu{color:var(--dim)}
+.trade{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px}
+.trade .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:20px;letter-spacing:.3px}
+.badge.buy{background:rgba(47,191,113,.15);color:var(--green)}
+.badge.sell{background:rgba(229,72,77,.15);color:var(--red)}
+.badge.win{background:rgba(47,191,113,.15);color:var(--green)}
+.badge.loss{background:rgba(229,72,77,.15);color:var(--red)}
+.badge.be{background:rgba(139,155,176,.15);color:var(--dim)}
+.trade .meta{font-size:12px;color:var(--dim);margin-top:5px;display:flex;flex-wrap:wrap;gap:10px}
+.trade .pnl{font-weight:800;direction:ltr;font-size:16px}
+.empty{text-align:center;color:var(--dim);padding:34px 10px;font-size:14px}
+.empty .big{font-size:34px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:var(--dim)}
+.chip.on{background:rgba(224,182,74,.15);border-color:var(--gold);color:var(--gold);font-weight:700}
+.bar{height:9px;background:var(--card2);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;border-radius:6px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:flex-end}
+.sheet.open{display:flex}
+.sheet .inner{background:var(--bg);width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;
+  padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;border-top:1px solid var(--line)}
+.sheet h3{margin:0 0 14px;font-size:16px}
+.hint{font-size:11.5px;color:var(--dim);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:11.5px}
+td.num{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--gold);color:#141b24;padding:10px 18px;border-radius:30px;font-weight:700;font-size:13px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:99;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><h1><span>◆</span> ژورنال ترید</h1></header>
+<main id="app"></main>
+
+<nav>
+  <button data-tab="dash" class="on"><svg viewBox="0 0 24 24"><path d="M3 13h4v8H3zM10 3h4v18h-4zM17 9h4v12h-4z"/></svg>داشبورد</button>
+  <button data-tab="journal"><svg viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>ژورنال</button>
+  <button data-tab="backtest"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/></svg>بک‌تست</button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>آمار</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>بیشتر</button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ storage ============ */
+const KEY='tj_v1';
+const DEF={trades:[],backtests:[],settings:{balance:1000,riskPct:0.5,currency:'$'}};
+let DB=load();
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d?{...DEF,...d,settings:{...DEF.settings,...(d.settings||{})}}:structuredClone(DEF)}catch(e){return structuredClone(DEF)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1900)}
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const money=v=>{const s=v<0?'-':'';return s+fa(Math.abs(v).toFixed(2))+'$'};
+const pct=v=>fa(v.toFixed(1))+'٪';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ============ helpers ============ */
+const SESSIONS=['لندن','نیویورک','آسیا','سیدنی','خارج سشن'];
+const SETUPS=['London Liquidity Sweep','شکست ساختار','پولبک EMA','رنج','خبری','سایر'];
+const EMOS=['آرام','مطمئن','FOMO','انتقامی','مردد','خسته'];
+const MISTAKES=['ورود زودهنگام','ورود دیرهنگام','استاپ نبود','حجم زیاد','معامله در خبر','اورترید','جابه‌جایی استاپ','خروج زودهنگام'];
+
+function tradeStats(list){
+  const closed=list.filter(t=>t.result);
+  const n=closed.length;
+  const wins=closed.filter(t=>t.result==='win');
+  const losses=closed.filter(t=>t.result==='loss');
+  const be=closed.filter(t=>t.result==='be');
+  const pnl=closed.reduce((a,t)=>a+(+t.pnl||0),0);
+  const winRate=n?wins.length/n*100:0;
+  const avgWin=wins.length?wins.reduce((a,t)=>a+(+t.pnl||0),0)/wins.length:0;
+  const avgLoss=losses.length?Math.abs(losses.reduce((a,t)=>a+(+t.pnl||0),0)/losses.length):0;
+  const pf=avgLoss&&losses.length?(wins.reduce((a,t)=>a+(+t.pnl||0),0))/(Math.abs(losses.reduce((a,t)=>a+(+t.pnl||0),0))||1):0;
+  const rr=avgLoss?avgWin/avgLoss:0;
+  // equity curve
+  let eq=0; const curve=closed.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(t=>{eq+=(+t.pnl||0);return eq});
+  // max drawdown
+  let peak=0,dd=0; curve.forEach(v=>{peak=Math.max(peak,v);dd=Math.min(dd,v-peak)});
+  // streaks
+  let cur=0,best=0,worst=0,run=0;
+  closed.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(t=>{
+    if(t.result==='win'){run=run>0?run+1:1}else if(t.result==='loss'){run=run<0?run-1:-1}else{run=0}
+    best=Math.max(best,run);worst=Math.min(worst,run);
+  });
+  const rSum=closed.reduce((a,t)=>a+(+t.r||0),0);
+  return {n,wins:wins.length,losses:losses.length,be:be.length,pnl,winRate,avgWin,avgLoss,pf,rr,curve,dd,best,worst,avgR:n?rSum/n:0};
+}
+
+/* ============ views ============ */
+let TAB='dash';
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
+  const app=document.getElementById('app');
+  app.innerHTML=({dash:vDash,journal:vJournal,backtest:vBacktest,stats:vStats,more:vMore})[TAB]();
+  window.scrollTo(0,0);
+}
+
+/* ---- dashboard ---- */
+function vDash(){
+  const s=tradeStats(DB.trades);
+  const today=new Date().toISOString().slice(0,10);
+  const todayTrades=DB.trades.filter(t=>t.date===today);
+  const todayPnl=todayTrades.reduce((a,t)=>a+(+t.pnl||0),0);
+  const open=DB.trades.filter(t=>!t.result);
+  const bt=DB.backtests;
+  const btTrades=bt.reduce((a,b)=>a+(+b.trades||0),0);
+  return `
+  <div class="card">
+    <h2>امروز — ${fa(today)}</h2>
+    <div class="grid g3">
+      <div class="stat"><div class="v ${todayPnl>0?'pos':todayPnl<0?'neg':'neu'}">${money(todayPnl)}</div><div class="k">سود/ضرر</div></div>
+      <div class="stat"><div class="v">${fa(todayTrades.length)}</div><div class="k">معامله</div></div>
+      <div class="stat"><div class="v">${fa(open.length)}</div><div class="k">باز</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>کل عملکرد</h2>
+    <div class="grid g2">
+      <div class="stat"><div class="v ${s.pnl>0?'pos':s.pnl<0?'neg':'neu'}">${money(s.pnl)}</div><div class="k">سود خالص</div></div>
+      <div class="stat"><div class="v">${pct(s.winRate)}</div><div class="k">وین‌ریت (${fa(s.n)} معامله)</div></div>
+      <div class="stat"><div class="v">${fa(s.rr.toFixed(2))}</div><div class="k">میانگین R:R</div></div>
+      <div class="stat"><div class="v">${fa(s.pf.toFixed(2))}</div><div class="k">پروفیت فاکتور</div></div>
+    </div>
+    ${s.curve.length>1?`<div style="margin-top:12px">${sparkline(s.curve)}</div>`:''}
+  </div>
+  <div class="card">
+    <h2>دسترسی سریع</h2>
+    <div class="grid">
+      <button class="btn" onclick="openTrade()">+ ثبت معامله جدید</button>
+      <button class="btn ghost" onclick="openBacktest()">+ ثبت بک‌تست</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>خلاصه بک‌تست‌ها</h2>
+    ${bt.length?`<div class="grid g2">
+      <div class="stat"><div class="v">${fa(bt.length)}</div><div class="k">استراتژی تست‌شده</div></div>
+      <div class="stat"><div class="v">${fa(btTrades)}</div><div class="k">معامله بک‌تست</div></div>
+    </div>`:`<div class="empty" style="padding:16px"><div>هنوز بک‌تستی ثبت نکردی</div></div>`}
+  </div>`;
+}
+
+function sparkline(curve){
+  const w=560,h=90,min=Math.min(0,...curve),max=Math.max(0,...curve),rng=(max-min)||1;
+  const pts=curve.map((v,i)=>[i/(curve.length-1||1)*w,h-((v-min)/rng)*h]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const up=curve[curve.length-1]>=0;
+  const zero=h-((0-min)/rng)*h;
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:90px;overflow:visible">
+    <line x1="0" y1="${zero}" x2="${w}" y2="${zero}" stroke="#26313f" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="${d}" fill="none" stroke="${up?'#2fbf71':'#e5484d'}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/* ---- journal ---- */
+let JFilter='all';
+function vJournal(){
+  let list=DB.trades.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));
+  if(JFilter==='open')list=list.filter(t=>!t.result);
+  if(JFilter==='win')list=list.filter(t=>t.result==='win');
+  if(JFilter==='loss')list=list.filter(t=>t.result==='loss');
+  return `
+  <div class="row" style="margin-bottom:12px">
+    <button class="btn" onclick="openTrade()">+ معامله جدید</button>
+  </div>
+  <div class="chips" style="margin-bottom:12px">
+    ${[['all','همه'],['open','باز'],['win','برد'],['loss','باخت']].map(([k,l])=>
+      `<div class="chip ${JFilter===k?'on':''}" onclick="JFilter='${k}';render()">${l}</div>`).join('')}
+  </div>
+  ${list.length?list.map(tradeCard).join(''):`<div class="empty"><div class="big">📓</div>معامله‌ای ثبت نشده</div>`}`;
+}
+
+function tradeCard(t){
+  const pnl=+t.pnl||0;
+  const res=t.result==='win'?'win':t.result==='loss'?'loss':t.result==='be'?'be':'';
+  const resLbl={win:'برد',loss:'باخت',be:'سربه‌سر','':'باز'}[t.result||''];
+  return `<div class="trade" onclick="openTrade('${t.id}')">
+    <div class="top">
+      <div class="row" style="gap:7px">
+        <span class="badge ${t.dir}">${t.dir==='buy'?'خرید':'فروش'}</span>
+        <strong style="font-size:14px">${esc(t.symbol||'XAUUSD')}</strong>
+        <span class="badge ${res||'be'}">${resLbl}</span>
+      </div>
+      <div class="pnl ${pnl>0?'pos':pnl<0?'neg':'neu'}">${t.result?money(pnl):'—'}</div>
+    </div>
+    <div class="meta">
+      <span>${fa(t.date||'')}</span>
+      ${t.session?`<span>${esc(t.session)}</span>`:''}
+      ${t.setup?`<span>${esc(t.setup)}</span>`:''}
+      ${t.r?`<span style="direction:ltr">${fa((+t.r).toFixed(1))}R</span>`:''}
+    </div>
+  </div>`;
+}
+
+/* ---- trade form ---- */
+function openTrade(id){
+  const t=id?DB.trades.find(x=>x.id===id):null;
+  const d=t||{date:new Date().toISOString().slice(0,10),dir:'buy',symbol:'XAUUSD',session:'لندن',setup:'London Liquidity Sweep',result:'',pnl:'',r:'',entry:'',sl:'',tp:'',size:'',emotion:'',mistakes:[],notes:''};
+  sheet(`
+    <h3>${t?'ویرایش معامله':'معامله جدید'}</h3>
+    <div class="grid">
+      <div><label>جهت</label>
+        <div class="seg" id="dirSeg">
+          <button type="button" data-v="buy" class="${d.dir==='buy'?'on buy':''}">خرید</button>
+          <button type="button" data-v="sell" class="${d.dir==='sell'?'on sell':''}">فروش</button>
+        </div>
+      </div>
+      <div class="grid g2">
+        <div><label>نماد</label><input id="f_symbol" value="${esc(d.symbol)}"></div>
+        <div><label>تاریخ</label><input id="f_date" type="date" value="${esc(d.date)}"></div>
+      </div>
+      <div class="grid g2">
+        <div><label>سشن</label><select id="f_session">${SESSIONS.map(s=>`<option ${d.session===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div><label>ستاپ</label><select id="f_setup">${SETUPS.map(s=>`<option ${d.setup===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      </div>
+      <div class="grid g3">
+        <div><label>ورود</label><input id="f_entry" type="number" step="any" value="${esc(d.entry)}" placeholder="0"></div>
+        <div><label>استاپ</label><input id="f_sl" type="number" step="any" value="${esc(d.sl)}" placeholder="0"></div>
+        <div><label>تارگت</label><input id="f_tp" type="number" step="any" value="${esc(d.tp)}" placeholder="0"></div>
+      </div>
+      <div class="grid g2">
+        <div><label>حجم (لات)</label><input id="f_size" type="number" step="any" value="${esc(d.size)}" placeholder="0.01"></div>
+        <div><label>نتیجه</label><select id="f_result">
+          <option value="" ${!d.result?'selected':''}>باز / در جریان</option>
+          <option value="win" ${d.result==='win'?'selected':''}>برد</option>
+          <option value="loss" ${d.result==='loss'?'selected':''}>باخت</option>
+          <option value="be" ${d.result==='be'?'selected':''}>سربه‌سر</option>
+        </select></div>
+      </div>
+      <div class="grid g2">
+        <div><label>سود/ضرر ($)</label><input id="f_pnl" type="number" step="any" value="${esc(d.pnl)}" placeholder="0"></div>
+        <div><label>R محقق‌شده</label><input id="f_r" type="number" step="any" value="${esc(d.r)}" placeholder="مثلاً 2 یا -1"></div>
+      </div>
+      <div><label>حالت روانی</label><select id="f_emotion"><option value="">—</option>${EMOS.map(e=>`<option ${d.emotion===e?'selected':''}>${e}</option>`).join('')}</select></div>
+      <div><label>اشتباهات</label>
+        <div class="chips" id="mistChips">${MISTAKES.map(m=>`<div class="chip ${(d.mistakes||[]).includes(m)?'on':''}" data-m="${esc(m)}">${m}</div>`).join('')}</div>
+      </div>
+      <div><label>یادداشت / دلیل ورود</label><textarea id="f_notes" placeholder="چی دیدم؟ چرا وارد شدم؟ چه چیزی یاد گرفتم؟">${esc(d.notes)}</textarea></div>
+      <button class="btn" onclick="saveTrade('${id||''}')">${t?'ذخیره تغییرات':'ثبت معامله'}</button>
+      ${t?`<button class="btn danger" onclick="delTrade('${id}')">حذف معامله</button>`:''}
+    </div>
+  `);
+  // dir seg
+  document.querySelectorAll('#dirSeg button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#dirSeg button').forEach(x=>x.className='');
+    b.className='on '+b.dataset.v;
+  });
+  document.querySelectorAll('#mistChips .chip').forEach(c=>c.onclick=()=>c.classList.toggle('on'));
+}
+
+function saveTrade(id){
+  const g=x=>document.getElementById('f_'+x).value.trim();
+  const dir=document.querySelector('#dirSeg button.on')?.dataset.v||'buy';
+  const mistakes=[...document.querySelectorAll('#mistChips .chip.on')].map(c=>c.dataset.m);
+  const obj={
+    id:id||uid(),dir,symbol:g('symbol')||'XAUUSD',date:g('date'),session:g('session'),setup:g('setup'),
+    entry:g('entry'),sl:g('sl'),tp:g('tp'),size:g('size'),result:g('result'),pnl:g('pnl'),r:g('r'),
+    emotion:g('emotion'),mistakes,notes:g('notes'),created:Date.now()
+  };
+  if(id){const i=DB.trades.findIndex(x=>x.id===id);DB.trades[i]=obj}else DB.trades.push(obj);
+  save();closeSheet();render();toast(id?'ذخیره شد':'معامله ثبت شد');
+}
+function delTrade(id){
+  if(!confirm('این معامله حذف شود؟'))return;
+  DB.trades=DB.trades.filter(x=>x.id!==id);save();closeSheet();render();toast('حذف شد');
+}
+
+/* ---- backtest ---- */
+function vBacktest(){
+  const list=DB.backtests.slice().sort((a,b)=>(b.created||0)-(a.created||0));
+  return `
+  <div class="row" style="margin-bottom:12px"><button class="btn" onclick="openBacktest()">+ بک‌تست جدید</button></div>
+  ${list.length?list.map(btCard).join(''):`<div class="empty"><div class="big">📊</div>هنوز بک‌تستی ثبت نکردی<br><span style="font-size:12px">هر استراتژی رو با حداقل ۱۰۰ معامله تست کن</span></div>`}`;
+}
+
+function btCard(b){
+  const n=+b.trades||0,w=+b.wins||0,l=+b.losses||0;
+  const wr=n?w/n*100:0;
+  const rr=+b.avgR||0;
+  const exp=wr/100*rr-(1-wr/100)*1;
+  return `<div class="trade" onclick="openBacktest('${b.id}')">
+    <div class="top">
+      <strong style="font-size:14px">${esc(b.name||'بدون نام')}</strong>
+      <span class="badge ${exp>0?'win':'loss'}">${exp>0?'لبه مثبت':'لبه منفی'}</span>
+    </div>
+    <div class="meta">
+      <span>${esc(b.symbol||'XAUUSD')}</span>
+      <span>${esc(b.tf||'M5')}</span>
+      <span>${fa(n)} معامله</span>
+      <span>وین‌ریت ${pct(wr)}</span>
+      <span style="direction:ltr">${fa(rr.toFixed(2))}R</span>
+    </div>
+    <div class="bar"><i style="width:${Math.min(100,wr)}%;background:${wr>=50?'var(--green)':'var(--gold)'}"></i></div>
+    <div class="hint">انتظار ریاضی هر معامله: <b style="direction:ltr;display:inline-block">${fa(exp.toFixed(2))}R</b></div>
+  </div>`;
+}
+
+function openBacktest(id){
+  const b=id?DB.backtests.find(x=>x.id===id):null;
+  const d=b||{name:'',symbol:'XAUUSD',tf:'M5',period:'',trades:'',wins:'',losses:'',avgR:'',maxDD:'',notes:''};
+  sheet(`
+    <h3>${b?'ویرایش بک‌تست':'بک‌تست جدید'}</h3>
+    <div class="grid">
+      <div><label>نام استراتژی</label><input id="b_name" value="${esc(d.name)}" placeholder="London Liquidity Sweep"></div>
+      <div class="grid g2">
+        <div><label>نماد</label><input id="b_symbol" value="${esc(d.symbol)}"></div>
+        <div><label>تایم‌فریم</label><select id="b_tf">${['M1','M5','M15','H1','H4','D1'].map(x=>`<option ${d.tf===x?'selected':''}>${x}</option>`).join('')}</select></div>
+      </div>
+      <div><label>بازه داده</label><input id="b_period" value="${esc(d.period)}" placeholder="مثلاً ژانویه–مارس ۲۰۲۵"></div>
+      <div class="grid g3">
+        <div><label>کل معاملات</label><input id="b_trades" type="number" value="${esc(d.trades)}" placeholder="100"></div>
+        <div><label>برد</label><input id="b_wins" type="number" value="${esc(d.wins)}" placeholder="0"></div>
+        <div><label>باخت</label><input id="b_losses" type="number" value="${esc(d.losses)}" placeholder="0"></div>
+      </div>
+      <div class="grid g2">
+        <div><label>میانگین R برد</label><input id="b_avgR" type="number" step="any" value="${esc(d.avgR)}" placeholder="2"></div>
+        <div><label>حداکثر دراوداون ($)</label><input id="b_maxDD" type="number" step="any" value="${esc(d.maxDD)}" placeholder="0"></div>
+      </div>
+      <div><label>یادداشت و نتیجه‌گیری</label><textarea id="b_notes" placeholder="چه شرایطی کار کرد؟ کجا شکست خورد؟">${esc(d.notes)}</textarea></div>
+      <button class="btn" onclick="saveBacktest('${id||''}')">${b?'ذخیره تغییرات':'ثبت بک‌تست'}</button>
+      ${b?`<button class="btn danger" onclick="delBacktest('${id}')">حذف</button>`:''}
+    </div>
+  `);
+}
+function saveBacktest(id){
+  const g=x=>document.getElementById('b_'+x).value.trim();
+  const obj={id:id||uid(),name:g('name'),symbol:g('symbol'),tf:g('tf'),period:g('period'),
+    trades:g('trades'),wins:g('wins'),losses:g('losses'),avgR:g('avgR'),maxDD:g('maxDD'),notes:g('notes'),created:Date.now()};
+  if(id){const i=DB.backtests.findIndex(x=>x.id===id);DB.backtests[i]=obj}else DB.backtests.push(obj);
+  save();closeSheet();render();toast(id?'ذخیره شد':'بک‌تست ثبت شد');
+}
+function delBacktest(id){
+  if(!confirm('این بک‌تست حذف شود؟'))return;
+  DB.backtests=DB.backtests.filter(x=>x.id!==id);save();closeSheet();render();toast('حذف شد');
+}
+
+/* ---- stats ---- */
+function vStats(){
+  const s=tradeStats(DB.trades);
+  if(!s.n)return `<div class="empty"><div class="big">📈</div>برای دیدن آمار، اول چند معامله بسته ثبت کن</div>`;
+  const bySetup={},bySession={},byEmo={},byMist={};
+  DB.trades.filter(t=>t.result).forEach(t=>{
+    const p=+t.pnl||0;
+    (bySetup[t.setup||'—']??=[]).push(p);
+    (bySession[t.session||'—']??=[]).push(p);
+    if(t.emotion)(byEmo[t.emotion]??=[]).push(p);
+    (t.mistakes||[]).forEach(m=>(byMist[m]??=[]).push(p));
+  });
+  const agg=o=>Object.entries(o).map(([k,v])=>({k,n:v.length,pnl:v.reduce((a,b)=>a+b,0),wr:v.filter(x=>x>0).length/v.length*100})).sort((a,b)=>b.pnl-a.pnl);
+  const table=(title,rows)=>`<div class="card"><h2>${title}</h2><table><tr><th>${title.includes('اشتباه')?'اشتباه':'دسته'}</th><th>تعداد</th><th>وین‌ریت</th><th>سود/ضرر</th></tr>
+    ${rows.map(r=>`<tr><td>${esc(r.k)}</td><td class="num">${fa(r.n)}</td><td class="num">${pct(r.wr)}</td>
+    <td class="num ${r.pnl>0?'pos':r.pnl<0?'neg':'neu'}">${money(r.pnl)}</td></tr>`).join('')}</table></div>`;
+  return `
+  <div class="card">
+    <h2>خلاصه کلی</h2>
+    <div class="grid g2">
+      <div class="stat"><div class="v ${s.pnl>0?'pos':'neg'}">${money(s.pnl)}</div><div class="k">سود خالص</div></div>
+      <div class="stat"><div class="v">${pct(s.winRate)}</div><div class="k">وین‌ریت</div></div>
+      <div class="stat"><div class="v">${fa(s.avgR.toFixed(2))}R</div><div class="k">میانگین R</div></div>
+      <div class="stat"><div class="v neg">${money(s.dd)}</div><div class="k">حداکثر دراوداون</div></div>
+      <div class="stat"><div class="v pos">${fa(s.best)}</div><div class="k">بهترین استریک</div></div>
+      <div class="stat"><div class="v neg">${fa(s.worst)}</div><div class="k">بدترین استریک</div></div>
+    </div>
+    ${s.curve.length>1?`<div style="margin-top:14px">${sparkline(s.curve)}</div>`:''}
+  </div>
+  ${table('بر اساس ستاپ',agg(bySetup))}
+  ${table('بر اساس سشن',agg(bySession))}
+  ${Object.keys(byEmo).length?table('بر اساس حالت روانی',agg(byEmo)):''}
+  ${Object.keys(byMist).length?table('بر اساس اشتباه',agg(byMist)):''}`;
+}
+
+/* ---- more ---- */
+function vMore(){
+  const st=DB.settings;
+  return `
+  <div class="card">
+    <h2>تنظیمات حساب</h2>
+    <div class="grid g2">
+      <div><label>بالانس ($)</label><input id="s_balance" type="number" value="${esc(st.balance)}"></div>
+      <div><label>ریسک هر معامله (٪)</label><input id="s_risk" type="number" step="0.1" value="${esc(st.riskPct)}"></div>
+    </div>
+    <button class="btn" style="margin-top:12px" onclick="saveSettings()">ذخیره تنظیمات</button>
+  </div>
+  <div class="card">
+    <h2>ماشین‌حساب حجم</h2>
+    <div class="grid g2">
+      <div><label>فاصله استاپ (دلار)</label><input id="c_sl" type="number" step="any" placeholder="1.20"></div>
+      <div><label>ریسک ($)</label><input id="c_risk" type="number" step="any" value="${(st.balance*st.riskPct/100).toFixed(2)}"></div>
+    </div>
+    <button class="btn ghost" style="margin-top:10px" onclick="calcSize()">محاسبه لات</button>
+    <div id="c_out" class="hint" style="font-size:14px;margin-top:10px"></div>
+    <div class="hint">فرمول طلا: لات = ریسک ÷ (فاصله استاپ × ۱۰۰)</div>
+  </div>
+  <div class="card">
+    <h2>داده‌ها</h2>
+    <div class="grid">
+      <button class="btn ghost" onclick="exportJSON()">خروجی پشتیبان (JSON)</button>
+      <button class="btn ghost" onclick="exportCSV()">خروجی معاملات (CSV)</button>
+      <label class="btn ghost" style="text-align:center;cursor:pointer;margin:0">بازیابی از فایل<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label>
+      <button class="btn danger" onclick="wipe()">پاک کردن همه داده‌ها</button>
+    </div>
+    <div class="hint" style="margin-top:10px">داده‌ها فقط روی همین گوشی ذخیره می‌شن. هر چند وقت یک‌بار پشتیبان بگیر.</div>
+  </div>
+  <div class="card">
+    <h2>نصب روی گوشی</h2>
+    <div class="hint" style="font-size:13px;line-height:1.9">
+      <b>آیفون (Safari):</b> دکمه اشتراک‌گذاری ← «Add to Home Screen»<br>
+      <b>اندروید (Chrome):</b> منوی سه‌نقطه ← «Install app» یا «Add to Home screen»
+    </div>
+  </div>`;
+}
+function saveSettings(){
+  DB.settings.balance=+document.getElementById('s_balance').value||0;
+  DB.settings.riskPct=+document.getElementById('s_risk').value||0;
+  save();toast('ذخیره شد');
+}
+function calcSize(){
+  const sl=+document.getElementById('c_sl').value, risk=+document.getElementById('c_risk').value;
+  const out=document.getElementById('c_out');
+  if(!sl||!risk){out.textContent='فاصله استاپ و ریسک را وارد کن';return}
+  const lots=risk/(sl*100);
+  out.innerHTML=`حجم پیشنهادی: <b style="color:var(--gold);direction:ltr;display:inline-block">${fa(lots.toFixed(2))} لات</b> — یعنی حدود ${fa(Math.round(lots*100))} سنت در هر ۱ دلار حرکت`;
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  dl(blob,`trade-journal-${new Date().toISOString().slice(0,10)}.json`);
+}
+function exportCSV(){
+  const cols=['date','symbol','dir','session','setup','entry','sl','tp','size','result','pnl','r','emotion','mistakes','notes'];
+  const rows=[cols.join(',')].concat(DB.trades.map(t=>cols.map(c=>{
+    let v=t[c]??'';if(Array.isArray(v))v=v.join(' | ');
+    return `"${String(v).replace(/"/g,'""')}"`;
+  }).join(',')));
+  dl(new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv'}),`trades-${new Date().toISOString().slice(0,10)}.csv`);
+}
+function dl(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('فایل ساخته شد');
+}
+function importJSON(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);
+    if(!d.trades)throw 0;
+    if(!confirm('داده‌های فعلی با فایل جایگزین شوند؟'))return;
+    DB={...DEF,...d,settings:{...DEF.settings,...(d.settings||{})}};save();render();toast('بازیابی شد');
+  }catch(e){toast('فایل معتبر نیست')}};
+  r.readAsText(f);
+}
+function wipe(){
+  if(!confirm('همه معاملات و بک‌تست‌ها پاک شوند؟ این کار برگشت‌پذیر نیست.'))return;
+  if(!confirm('مطمئنی؟ آخرین بار پشتیبان گرفتی؟'))return;
+  DB=structuredClone(DEF);save();render();toast('پاک شد');
+}
+
+/* ---- sheet ---- */
+function sheet(html){
+  document.getElementById('sheetInner').innerHTML=html;
+  document.getElementById('sheet').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeSheet(){
+  document.getElementById('sheet').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+
+/* ---- nav ---- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;render()});
+
+/* ---- pwa ---- */
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+render();
+</script>
+</body>
+</html>
